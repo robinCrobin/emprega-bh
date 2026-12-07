@@ -6,7 +6,7 @@ A demonstração com dados oficiais ainda não foi validada. Veja as pendências
 
 1. Siga a seção "Executar com dados da PBH" do [README](../README.md): `migrar`, coleta com `pipeline/ckan_vagas.py`, `carregar`, `modelagem.treinar` e `modelagem.banco`, em um banco de demonstração limpo.
 2. Confira a saída de `carregar`. Se o CSV for recusado por CBO inválido, a base não foi carregada e a demonstração com dados oficiais fica bloqueada até as frentes de pipeline e carga alinharem o contrato.
-3. Confira o último período do CSV e o trimestre-alvo informado por `modelagem.treinar`. Se o CSV trouxer um trimestre em andamento, prepare uma cópia limitada ao último trimestre fechado e use a mesma cópia para carga e treino. Caso contrário, ocupações com dados no trimestre em andamento exibem "previsão ainda não gerada" mesmo com a estimativa gravada.
+3. Confira o último período do CSV e o trimestre-alvo informado por `modelagem.treinar`. Se o CSV trouxer um trimestre em andamento, prepare uma cópia limitada ao último trimestre fechado e use a mesma cópia para carga e treino. Caso contrário, ocupações com dados no trimestre em andamento aparecem sem estimativa, com o aviso de que não há previsão gravada, mesmo com a estimativa gravada.
 4. Confirme que `modelagem.banco` gravou previsões (a mensagem final mostra a quantidade) e anote o commit, a data da coleta e o `source_bundle_sha256` do manifesto.
 5. Inicie a API e, em outro terminal, a interface com `VITE_USE_MOCK=false npm run dev` na pasta `frontend`. Confirme que a faixa de dados fictícios está ausente.
 

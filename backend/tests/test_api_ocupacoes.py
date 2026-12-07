@@ -84,7 +84,7 @@ def test_exatamente_oito_trimestres_e_suficiente(cliente, banco):
     oid = inserir_ocupacao(banco, 'Vendedor', '999703', [5] * 8)
     corpo = cliente.get(f'/ocupacoes/{oid}/serie').json()
     assert corpo['historico_suficiente'] is True and corpo['tendencia']['classificacao'] == 'estável'
-    assert 'ainda não foi gerada' in corpo['motivo_sem_previsao']
+    assert 'Não há previsão gravada para 2023-T1' in corpo['motivo_sem_previsao']
 
 
 def test_minimo_configuravel(cliente, banco, monkeypatch):

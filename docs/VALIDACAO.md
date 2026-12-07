@@ -2,6 +2,8 @@
 
 Este registro separa duas conferências feitas em 06/12/2026 sobre o mesmo conteúdo. A primeira usou o ZIP `emprega-bh-main.zip`. A segunda usou um clone da main do repositório no commit `6f863d2` (merge do PR #4). O conteúdo desse commit é idêntico ao ZIP conferido: o SHA-256 do ZIP é o mesmo registrado abaixo e a comparação arquivo a arquivo não mostrou diferenças.
 
+Depois dessas conferências, a main recebeu o PR #6 (`4eac557`), que mudou o texto de `motivo_sem_previsao` quando não há previsão gravada (`backend/app/servicos.py`, `montar_serie`) e trocou o `unittest discover` do backend por pytest no CI. Este PR foi integrado sobre essa main. As execuções locais abaixo continuam sendo evidência do commit `6f863d2` e não foram repetidas no `4eac557`. A versão integrada é verificada pelo GitHub Actions, com o resultado registrado no PR.
+
 Estados usados em [matriz_testes.csv](matriz_testes.csv):
 
 - **Aprovado**: resultado esperado obtido com dados oficiais ou com a infraestrutura real descrita.
@@ -15,7 +17,7 @@ Ambiente: macOS, Python 3.13.3 (o projeto fixa 3.12.14; não havia 3.12 instalad
 
 | Verificação | Resultado |
 | --- | --- |
-| Backend e pipeline (`pytest -q -rs backend/tests`) | 57 aprovados, 0 pulados, com PostgreSQL 17.10 real. O `unittest discover` usado pelo CI antigo encontra só 16 desses testes. |
+| Backend e pipeline (`pytest -q -rs backend/tests`) | 57 aprovados, 0 pulados, com PostgreSQL 17.10 real. O `unittest discover`, usado pelo CI até o PR #6, encontrava só 16 desses testes. |
 | Prontidão `/readyz` com PostgreSQL real | 200, `{"status":"ok","database":"ok"}`. |
 | Modelagem (`unittest discover -s modelagem/tests -t .`) | 34 aprovados, 0 pulados, incluindo persistência no PostgreSQL. |
 | Frontend | `npm ci` concluído; `npm test` com 27 aprovados, 0 pulados; `npm run build` concluído. |
@@ -34,7 +36,7 @@ Para checar o restante do fluxo, foi usada uma cópia do CSV oficial sem as 7 li
 | Migração e carga, executadas duas vezes | 626 ocupações e 3.866 linhas de vagas nas duas execuções, sem duplicar contagens. |
 | Persistência das previsões | 3 métricas e 80 previsões para 2026-T4 gravadas. |
 | API com trimestre fechado | Técnico em eletromecânica (último período 2026-T3) devolve a previsão de 2026-T4, 7,59 vagas, igual ao valor gravado. |
-| API com trimestre em andamento | Promotor de vendas (último período carregado 2026-T4) devolve `previsao: null` e o motivo "A previsão para 2027-T1 ainda não foi gerada". A previsão gravada para 2026-T4 (37,18) fica oculta. |
+| API com trimestre em andamento | Promotor de vendas (último período carregado 2026-T4) devolve `previsao: null` e o motivo "A previsão para 2027-T1 ainda não foi gerada". A previsão gravada para 2026-T4 (37,18) fica oculta. Esse texto é a mensagem da API em `6f863d2`. Desde o PR #6, o motivo é "Não há previsão gravada para 2027-T1, o trimestre seguinte ao último com dados desta ocupação. Ela pode não ter dados recentes suficientes para o modelo, ou a previsão ainda não foi gerada." O diagnóstico não foi repetido com a mensagem nova. |
 | Interface com `VITE_USE_MOCK=false` | Vite local com proxy para a API. Sem a faixa de dados fictícios. A busca "eletromecanica" retornou 2 ocupações. A tela de Técnico em eletromecânica mostrou o gráfico de 2022-T3 a 2026-T3, a estimativa de 2026-T4, a tendência estável (−5,6%) e o aviso de estimativa. Na largura de 375 px não houve rolagem horizontal. Conferido no navegador embutido do Claude Desktop. |
 | Privacidade das respostas | `npm run verificar:privacidade` aprovou 500 ocupações: só campos do contrato, sem CNPJ, CPF, e-mail ou identificador de vaga. |
 | Latência HTTP | `scripts/measure_latency.py` em `/api/ocupacoes/357/serie` pelo proxy do Vite, 30 amostras aquecidas em loopback: primeira 20,0 ms, média 7,0 ms, p95 8,2 ms, máximo 8,4 ms. Não mede a renderização do gráfico. |
@@ -62,7 +64,7 @@ Naquela revisão, a divergência do trimestre em andamento foi reproduzida com d
 
 O modelo descarta trimestres ainda em andamento (`modelagem/dados.py`, `remover_trimestres_abertos`) e prevê o trimestre seguinte ao último trimestre fechado. A carga grava todos os períodos do CSV, e a API (`backend/app/servicos.py`, `montar_serie`) procura a previsão do trimestre seguinte ao último período carregado. Quando o histórico inclui um trimestre em andamento que o modelo excluiu do treino, a API procura a previsão do trimestre seguinte e oculta a estimativa que já foi gravada.
 
-A main `6f863d2` ainda não corrigiu esse caso. Ele foi reproduzido com dados fictícios na revisão anterior e com a coleta oficial de 06/12/2026 na revisão atual (Promotor de vendas, acima). A regra precisa de alinhamento entre Nicolas (carga e API) e Davi (modelo), com Roberta (pipeline). Este PR não altera pipeline, modelo nem API. Até a correção, a demonstração deve usar uma cópia da base limitada ao último trimestre fechado, carregada e treinada em um banco limpo, após confirmar o trimestre-alvo.
+A main ainda não corrigiu esse caso. Ele foi reproduzido com dados fictícios na revisão anterior e com a coleta oficial de 06/12/2026 na revisão atual (Promotor de vendas, acima), ambos em `6f863d2`. O PR #6 mudou só o texto de `motivo_sem_previsao`. Pelo código integrado, `montar_serie` continua procurando a previsão do trimestre seguinte ao último período carregado, então a nova mensagem não corrige a regra nem foi validada contra esse caso. A previsão gravada continua oculta. A regra precisa de alinhamento entre Nicolas (carga e API) e Davi (modelo), com Roberta (pipeline). Este PR não altera pipeline, modelo nem API. Até a correção, a demonstração deve usar uma cópia da base limitada ao último trimestre fechado, carregada e treinada em um banco limpo, após confirmar o trimestre-alvo.
 
 ### CBO composto no CSV oficial
 
@@ -83,4 +85,11 @@ O pipeline gera 7 linhas com `codigo_cbo` composto (`765240;991310`) e a carga r
 
 ## GitHub Actions
 
-O workflow anterior rodava `unittest discover` no backend, que não descobre os testes escritos em pytest (16 de 57 na revisão atual), e só compilava o frontend. Agora o job do backend verifica a conexão real com o PostgreSQL em `/readyz` e depois roda `python -m pytest -q -rs backend/tests`. O job do frontend roda `npm test` antes de `npm run build`. Os jobs de modelagem e Compose não mudaram.
+Até o PR #6, o job do backend rodava `unittest discover`, que não descobre os testes escritos em pytest (encontrava 16 de 57 em `6f863d2`). O PR #6 (`4eac557`) passou o backend para pytest na main. Este PR acrescenta ao CI:
+
+- **Backend:** a suíte roda uma única vez, com `python -m pytest -q -rs backend/tests`, depois da verificação de `/readyz` com o PostgreSQL real do serviço do job. O `-rs` lista o motivo de testes pulados, se houver. Antes, a suíte rodava antes dessa verificação.
+- **Frontend:** `npm test` roda antes de `npm run build`. Antes, o job só compilava.
+
+Os jobs de modelagem e Compose não mudaram.
+
+O mock do frontend (`frontend/src/mock/api.js`) e o teste correspondente ainda usam o texto antigo ("ainda não foi gerada"). Este PR não os altera.
