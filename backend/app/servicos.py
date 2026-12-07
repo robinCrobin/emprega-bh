@@ -117,8 +117,9 @@ def montar_serie(conexao: psycopg.Connection, ocupacao_id: int) -> Optional[dict
                 'algoritmo': gravada['algoritmo'],
             }
         else:
-            motivo = (f'A previsão para {rotulo_periodo(ano, tri)} ainda não foi gerada '
-                      'para esta ocupação.')
+            motivo = (f'Não há previsão gravada para {rotulo_periodo(ano, tri)}, o trimestre seguinte ao último '
+                      'com dados desta ocupação. Ela pode não ter dados recentes suficientes para o '
+                      'modelo, ou a previsão ainda não foi gerada.')
     return {
         'ocupacao': ocupacao,
         'total_trimestres': len(serie),

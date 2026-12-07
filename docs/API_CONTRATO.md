@@ -58,7 +58,7 @@ Regras:
 - Histórico insuficiente (< `minimo_trimestres`): `previsao: null`, `historico_suficiente: false`,
   `motivo_sem_previsao` preenchido e `informacoes_usadas: []`.
 - Histórico suficiente mas sem linha na tabela `previsao` para o trimestre seguinte ao último com dados:
-  `previsao: null` e `motivo_sem_previsao` informa que ainda não foi gerada.
+  `previsao: null` e `motivo_sem_previsao` informa que não há previsão gravada (ocupação sem dados recentes suficientes para o modelo ou previsão ainda não gerada).
 - `aviso` (RF06) vem sempre. Nunca há CNPJ, identificador de vaga ou registro individual.
 
 Infraestrutura (Sthel): `GET /healthz` (processo) e `GET /readyz` (processo + banco).
